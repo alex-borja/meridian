@@ -1,0 +1,90 @@
+@startuml deliverEvent
+skinparam linetype polyline
+
+state ENGINE_RUNNING
+state ENGINE_RUNNING_OUT as "ENGINE_RUNNING"
+state FACT_WAITING
+state FACT_QUARANTINED
+
+ENGINE_RUNNING -[#green]-> deliverEvent
+note on link
+<b>Message Broker</b> delivers a fact
+end note
+
+state deliverEvent as "deliverEvent()" {
+    state " " as S1
+    state " " as S2
+    state j <<choice>>
+    state h <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> judges the fact for the consumer
+    end note
+
+    S1 -[#green]-> j
+    note on link
+    <b>System</b> evaluates against active consistency mode
+    and what the consumer knows
+    end note
+
+    j -[#orange]-> [*]
+    note on link
+    [duplicate, older under latest-wins,
+    superseded by deletion or unknown type]
+    <b>System</b> ignores the fact and records the decision
+    end note
+
+    j -[#blue]-> [*]
+    note on link
+    [prerequisite unknown or preceding step missing]
+    <b>System</b> extends with deferEvent()
+    end note
+
+    j -[#red]-> [*]
+    note on link
+    [content invalid]
+    <b>System</b> extends with quarantineEvent()
+    end note
+
+    j -[#green]-> S2
+    note on link
+    [new and applicable]
+    <b>System</b> requests the Consumer Application handler
+    end note
+
+    S2 -[#green]-> h
+    note on link
+    <b>Consumer Application</b> applies the fact to its data
+    end note
+
+    h -[#green]-> [*]
+    note on link
+    [handler succeeds]
+    <b>System</b> records applied state
+    <b>System</b> settles the delivery
+    end note
+
+    h -[#red]-> [*]
+    note on link
+    [handler fails]
+    • attempts remain: <b>System</b> requests redelivery
+    • attempts exhausted: <b>System</b> extends with quarantineEvent()
+    end note
+}
+
+deliverEvent -[#green]-> ENGINE_RUNNING_OUT
+note on link
+applied, ignored or redelivery requested
+end note
+
+deliverEvent -[#blue]-> FACT_WAITING
+note on link
+deferEvent()
+end note
+
+deliverEvent -[#red]-> FACT_QUARANTINED
+note on link
+quarantineEvent()
+end note
+@enduml

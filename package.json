@@ -1,0 +1,52 @@
+{
+  "name": "meridian-toolkit",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Meridian (@meridian/*): transport-agnostic TypeScript toolkit for consumer-side out-of-order event convergence.",
+  "workspaces": [
+    "packages/core",
+    "packages/events",
+    "packages/postgres",
+    "packages/testing"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @meridian/core && npm run build -w @meridian/events && npm run build -w @meridian/postgres && npm run build -w @meridian/testing",
+    "typecheck": "npm run typecheck -w @meridian/core && npm run typecheck -w @meridian/events && npm run typecheck -w @meridian/postgres && npm run typecheck -w @meridian/testing && tsc --noEmit -p tsconfig.eslint.json",
+    "typecheck:examples": "tsc --noEmit -p examples",
+    "test": "vitest run",
+    "test:arch": "vitest run tests/architecture",
+    "pretest:integration": "prisma generate --schema tests/integration/prisma/schema.prisma",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "test:chaos": "vitest run tests/chaos",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format:check": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@swc/core": "^1.16.1",
+    "@types/node": "^24.6.0",
+    "@types/pg": "^8.15.6",
+    "@vitest/coverage-v8": "^4.1.11",
+    "drizzle-orm": "^0.45.4",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "prisma": "7.10.1",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.76.0",
+    "unplugin-swc": "^1.5.11",
+    "vitest": "^4.1.11",
+    "zod": "^4.6.7"
+  }
+}

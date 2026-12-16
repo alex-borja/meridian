@@ -1,0 +1,52 @@
+@startuml quarantineEvent
+skinparam linetype polyline
+
+state ENGINE_RUNNING
+state FACT_WAITING
+state FACT_QUARANTINED
+state FACT_QUARANTINED_OUT as "FACT_QUARANTINED"
+
+ENGINE_RUNNING -[#red]-> quarantineEvent
+note on link
+[invalid content, unknown type or delivery attempts exhausted]
+end note
+
+FACT_WAITING -[#red]-> quarantineEvent
+note on link
+[deferral limit reached]
+end note
+
+state quarantineEvent as "quarantineEvent()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> determines the reason
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>System</b> checks whether the fact is already set aside
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [not yet set aside]
+    <b>System</b> records the fact with its reason
+    <b>System</b> settles the delivery
+    end note
+
+    c -[#blue]-> [*]
+    note on link
+    [already set aside]
+    <b>System</b> counts one more occurrence
+    <b>System</b> settles the delivery
+    end note
+}
+
+quarantineEvent -[#green]-> FACT_QUARANTINED_OUT
+note on link
+fact quarantined
+end note
+@enduml

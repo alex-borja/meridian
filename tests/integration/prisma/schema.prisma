@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Domain table written by handlers in the Prisma atomicity tests.
+model Probe {
+  consumer String
+  id       String
+  name     String
+
+  @@id([consumer, id])
+  @@map("meridian_it_probe")
+}

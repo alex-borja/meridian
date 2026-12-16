@@ -1,0 +1,15 @@
+@startuml analysis-class-diagram
+skinparam linetype polyline
+left to right direction
+
+rectangle "shared\n--\nDomainEvent\nEventType\nConsistencyMode" as shared #F2AC4E
+rectangle "publication\n--\nPublicationBoundary\nBrokerGateway\nPublishEventControl\nEventRepository" as publication #629EF9
+rectangle "consumption\n--\nDeliveryBoundary\nConsumerHandlerGateway\nEvaluate / Defer / QuarantineEventControl\nEntityState, DeletionRecord\nWaitingEvent, QuarantinedEvent\n3 repositories" as consumption #b5bd68
+rectangle "operations\n--\nOperatorConsole\nHealthBoundary\nReplay / CheckHealthControl" as operations #629EF9
+rectangle "lifecycle\n--\nLifecycleBoundary\nEngineLifecycleControl" as lifecycle #629EF9
+
+lifecycle ..> consumption
+operations ..> consumption
+publication ..> shared
+consumption ..> shared
+@enduml

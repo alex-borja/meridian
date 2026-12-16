@@ -1,0 +1,63 @@
+name: Bug report
+description: Report incorrect behavior in a Meridian package
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For security issues, do not use this form; see SECURITY.md.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Affected package
+      multiple: true
+      options:
+        - "@meridian/core"
+        - "@meridian/ports"
+        - "@meridian/events"
+        - "@meridian/jobs"
+        - "@meridian/runtime"
+        - "@meridian/tck"
+        - "@meridian/storage-postgres"
+        - "@meridian/orm-prisma"
+        - "@meridian/broker-rabbitmq"
+        - "@meridian/broker-kafka"
+        - "@meridian/broker-sqs"
+        - "@meridian/nest"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, OS, database/broker versions.
+      placeholder: "Node 22.12, Ubuntu 24.04, PostgreSQL 16"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Steps or a small code sample that reproduces the problem.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and stack traces
+      render: shell

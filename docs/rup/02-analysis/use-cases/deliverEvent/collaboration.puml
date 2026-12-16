@@ -1,0 +1,38 @@
+@startuml deliverEvent-analysis
+skinparam linetype polyline
+left to right direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as In
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutApplied
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutIgnored
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutRedeliver
+rectangle #CDEBA5 ":FACT_WAITING" as ToDefer
+rectangle #CDEBA5 ":FACT_QUARANTINED" as ToQuarantine
+
+package deliverEvent as "deliverEvent()" {
+    rectangle #629EF9 DeliveryBoundary
+    rectangle #b5bd68 EvaluateEventControl
+    rectangle #F2AC4E EventType
+    rectangle #F2AC4E ConsistencyMode
+    rectangle #F2AC4E DomainEvent
+    rectangle #F2AC4E EntityStateRepository
+    rectangle #F2AC4E EntityState
+    rectangle #F2AC4E DeletionRecord
+    rectangle #629EF9 ConsumerHandlerGateway
+}
+
+In --> DeliveryBoundary : <font size=8>deliverEvent(fact)
+DeliveryBoundary --> EvaluateEventControl : <font size=8>evaluate(fact)
+EvaluateEventControl --> EventType : <font size=8>definitionOf(type)\n<font size=8>conformsTo(fact)
+EventType -- ConsistencyMode : <font size=8>governedBy
+EvaluateEventControl -d-> EntityStateRepository : <font size=8>wasApplied(fact)\n<font size=8>stateOf(entity)\n<font size=8>deletionOf(entity)\n<font size=8>recordApplied(fact)
+EntityStateRepository -d- EntityState
+EntityStateRepository -d- DeletionRecord
+EvaluateEventControl --> ConsumerHandlerGateway : <font size=8>apply(fact)
+EvaluateEventControl -d- DomainEvent
+DeliveryBoundary ..[#green]> OutApplied : <font size=8>acknowledge (applied)
+DeliveryBoundary ..[#orange]> OutIgnored : <font size=8>acknowledge (ignored)\n<font size=8>[E1] duplicate [E2]\n<font size=8>older\n<font size=8>[E3] superseded by\n<font size=8>deletion\n<font size=8>[E4] unknown type
+DeliveryBoundary ..[#orange]> OutRedeliver : <font size=8>[E5] requestRedelivery\n<font size=8>(handler failed,\n<font size=8>attempts left)
+DeliveryBoundary ..[#blue]> ToDefer : <font size=8>[E6] prerequisiteOrStepMissing\n<font size=8><<extend>> deferEvent()
+DeliveryBoundary ..[#red]> ToQuarantine : <font size=8>[E7] invalidContent\n<font size=8>[E8] attemptsExhausted\n<font size=8><<extend>> quarantineEvent()
+@enduml

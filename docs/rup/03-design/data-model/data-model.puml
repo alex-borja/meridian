@@ -1,0 +1,59 @@
+@startuml data-model
+hide circle
+hide empty members
+skinparam linetype polyline
+left to right direction
+
+package "Meridian schema (postgres package, optional table prefix)" {
+    class inbox {
+        consumer_id : text <<PK>>
+        message_id : text <<PK>>
+        processed_at : timestamptz
+    }
+    class watermarks {
+        consumer_id, entity_key, aspect <<PK>>
+        version : bigint
+        occurred_at_ms : bigint
+        message_id : text
+    }
+    class tombstones {
+        consumer_id, entity_key <<PK>>
+        version : bigint
+        occurred_at_ms : bigint
+        message_id : text
+    }
+    class deferrals {
+        id : uuid <<PK>>
+        consumer_id, message_id <<UQ>>
+        envelope : jsonb
+        state : PENDING | PARKED | CLAIMED | DEAD
+        waiting_for : text
+        attempts : integer
+        available_at : timestamptz
+        lease_token, lease_expires_at
+    }
+    class fulfillments {
+        consumer_id, key <<PK>>
+        fulfilled_at : timestamptz
+    }
+    class dead_letters {
+        id : uuid <<PK>>
+        consumer_id, message_id <<UQ>>
+        envelope : jsonb
+        reason, last_error : text
+        occurrences : integer
+        replayed_at : timestamptz
+    }
+    class outbox {
+        id : uuid <<PK>>
+        stream, message_id <<UQ>>
+        envelope : jsonb
+        state : PENDING | CLAIMED | DELIVERED | DEAD
+        attempts : integer
+        available_at : timestamptz
+        lease_token, lease_expires_at
+    }
+}
+
+deferrals .. fulfillments : waiting_for = key
+@enduml

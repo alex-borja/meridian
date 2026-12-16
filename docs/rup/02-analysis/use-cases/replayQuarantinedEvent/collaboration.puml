@@ -1,0 +1,28 @@
+@startuml replayQuarantinedEvent-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":FACT_QUARANTINED" as In
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutReplayed
+rectangle #CDEBA5 ":FACT_QUARANTINED" as OutAgain
+rectangle #CDEBA5 ":FACT_QUARANTINED" as OutNothing
+rectangle #CDEBA5 ":Collaboration deliverEvent()" as Eval
+
+package replayQuarantinedEvent as "replayQuarantinedEvent()" {
+    rectangle #629EF9 OperatorConsole
+    rectangle #b5bd68 ReplayEventControl
+    rectangle #F2AC4E QuarantineRepository
+    rectangle #F2AC4E QuarantinedEvent
+    rectangle #b5bd68 EvaluateEventControl
+}
+
+In --> OperatorConsole : <font size=8>replayQuarantinedEvent(selection)
+OperatorConsole --> ReplayEventControl : <font size=8>replay(selection)
+ReplayEventControl -d-> QuarantineRepository : <font size=8>find(id) :\n<font size=8>QuarantinedEvent\n<font size=8>markReplayed(id)
+QuarantineRepository -d- QuarantinedEvent
+ReplayEventControl --> EvaluateEventControl : <font size=8>evaluate(fact)
+EvaluateEventControl ..[#green]> Eval : <font size=8><<include>>
+OperatorConsole ..[#green]> OutReplayed : <font size=8>factReplayed\n<font size=8>(applied, ignored\n<font size=8>or waiting again)
+OperatorConsole ..[#blue]> OutNothing : <font size=8>[E1] nothingToReplay\n<font size=8>(not found)
+OperatorConsole ..[#red]> OutAgain : <font size=8>[E2] quarantinedAgain
+@enduml

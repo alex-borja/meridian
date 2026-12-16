@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@meridian/core": ["../packages/core/src/index.ts"],
+      "@meridian/events": ["../packages/events/src/index.ts"],
+      "@meridian/events/ports": ["../packages/events/src/ports/index.ts"],
+      "@meridian/events/outbox": ["../packages/events/src/outbox/index.ts"],
+      "@meridian/postgres": ["../packages/postgres/src/index.ts"],
+      "@meridian/postgres/prisma": ["../packages/postgres/src/prisma/index.ts"]
+    }
+  },
+  "include": ["./**/*.ts"],
+  "exclude": ["node_modules", "prisma/generated"]
+}

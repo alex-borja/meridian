@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["./packages/*/src/**/*.ts", "./packages/*/tests/**/*.ts", "./tests/**/*.ts"],
+  "exclude": ["**/node_modules", "**/dist", "tests/integration/prisma/generated"]
+}

@@ -1,0 +1,13 @@
+@startuml listQuarantinedEvents-sequence
+title listQuarantinedEvents() - list quarantined facts
+hide footbox
+
+actor Operator as O
+participant "DeadLetterApi" as A
+participant DeadLetterStore as S
+
+O -> A : list({limit, cursor})
+A -> S : list(consumerId, limit, cursor)
+S --> A : DeadLetterPage
+A --> O : items + nextCursor
+@enduml

@@ -1,0 +1,24 @@
+@startuml replayQuarantinedEvent-sequence
+title replayQuarantinedEvent() - replay quarantined facts
+hide footbox
+
+actor Operator as O
+participant DeadLetterApi as A
+participant DeadLetterStore as S
+participant InboundDispatcher as D
+
+O -> A : replay(id)
+A -> S : get(id) (own consumer only)
+alt not found
+    A --> O : DEAD_LETTER_NOT_FOUND
+else found
+    A -> D : dispatch(raw envelope, source replay)
+    D --> A : DispatchResult
+    alt applied / duplicate / stale_ignored / ignored / tombstoned / deferred
+        A -> S : markReplayed(id)
+    else dead_lettered again / retryable_error
+        A --> A : stays unreplayed
+    end
+    A --> O : DispatchResult
+end
+@enduml

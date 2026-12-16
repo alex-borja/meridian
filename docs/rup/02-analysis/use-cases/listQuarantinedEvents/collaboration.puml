@@ -1,0 +1,22 @@
+@startuml listQuarantinedEvents-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as In
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutList
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutEmpty
+
+package listQuarantinedEvents as "listQuarantinedEvents()" {
+    rectangle #629EF9 OperatorConsole
+    rectangle #b5bd68 QuarantineEventControl
+    rectangle #F2AC4E QuarantineRepository
+    rectangle #F2AC4E QuarantinedEvent
+}
+
+In --> OperatorConsole : <font size=8>listQuarantinedEvents(page)
+OperatorConsole --> QuarantineEventControl : <font size=8>list(page)
+QuarantineEventControl -d-> QuarantineRepository : <font size=8>findPage(page) :\n<font size=8>QuarantinedEvent[]
+QuarantineRepository -d- QuarantinedEvent
+OperatorConsole ..[#green]> OutList : <font size=8>quarantinedEventsPresented
+OperatorConsole ..[#orange]> OutEmpty : <font size=8>[E1] emptyPage
+@enduml

@@ -1,0 +1,34 @@
+@startuml deferEvent-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as FromDeliver
+rectangle #CDEBA5 ":FACT_WAITING" as FromTrigger
+rectangle #CDEBA5 ":FACT_WAITING" as OutHeld
+rectangle #CDEBA5 ":FACT_WAITING" as OutStill
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutApplied
+rectangle #CDEBA5 ":FACT_QUARANTINED" as ToQuarantine
+
+package deferEvent as "deferEvent()" {
+    rectangle #629EF9 DeliveryBoundary
+    rectangle #b5bd68 DeferEventControl
+    rectangle #b5bd68 EvaluateEventControl
+    rectangle #F2AC4E WaitingEventRepository
+    rectangle #F2AC4E WaitingEvent
+    rectangle #F2AC4E EntityStateRepository
+    rectangle #F2AC4E DomainEvent
+}
+
+FromDeliver --> DeliveryBoundary : <font size=8>defer(fact,\n<font size=8>prerequisite)
+FromTrigger --> DeferEventControl : <font size=8>prerequisiteApplied(entity)\n<font size=8>delayElapsed()
+DeliveryBoundary --> DeferEventControl : <font size=8>hold(fact, prerequisite)
+DeferEventControl -d-> WaitingEventRepository : <font size=8>save(waiting)\n<font size=8>findDue(entity)\n<font size=8>release(fact)
+WaitingEventRepository -d- WaitingEvent
+WaitingEvent -d- DomainEvent
+DeferEventControl -d-> EntityStateRepository : <font size=8>isKnown(prerequisite) :\n<font size=8>boolean
+DeferEventControl --> EvaluateEventControl : <font size=8>evaluate(fact)
+DeliveryBoundary ..[#green]> OutHeld : <font size=8>acknowledge (held)
+DeferEventControl ..[#orange]> OutStill : <font size=8>[E1]\n<font size=8>prerequisiteStillUnknown\n<font size=8>holdAgain(fact,\n<font size=8>longerDelay)
+DeferEventControl ..[#green]> OutApplied : <font size=8>[E2] prerequisiteKnown\n<font size=8>factApplied
+DeferEventControl ..[#red]> ToQuarantine : <font size=8>[E3]\n<font size=8>deferralLimitReached\n<font size=8><<extend>> quarantineEvent()
+@enduml

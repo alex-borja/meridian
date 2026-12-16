@@ -1,0 +1,28 @@
+@startuml deferEvent-sequence
+title deferEvent() - hold a fact until its prerequisite is applied
+hide footbox
+
+participant InboundDispatcher as D
+participant "EventHandler\n(ctx.tx)" as H
+participant DeferralCoordinator as C
+participant DeferralStore as S
+participant DeferralDrainer as W
+
+D -> H : handler(payload, ctx)
+H -> D : deferUntil(key) -> DeferSignal
+D -> D : rollback domain transaction
+D -> C : schedule(envelope, key, reason)
+C -> S : schedule (PARKED, or PENDING if fulfilled)
+C -> S : recheck(key) (closes lost wake-up)
+D --> D : result deferred
+...prerequisite commits: ctx.fulfill(key) + notify...
+W -> S : claim(limit, leaseMs)
+W -> D : dispatch(raw envelope, source deferral)
+alt applied or settled
+    W -> S : complete(id, leaseToken)
+else still waiting
+    W -> S : reschedule(id, waitingFor)
+else attempts exhausted
+    W -> S : dead(id) + dead letter
+end
+@enduml

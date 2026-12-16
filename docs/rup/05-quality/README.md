@@ -1,0 +1,39 @@
+# Meridian > Quality
+
+<!-- prettier-ignore -->
+> | [🏠️](../README.md) | [00 · Domain](../00-domain-model/README.md) | [01 · Requirements](../01-requirements/README.md) | [02 · Analysis](../02-analysis/README.md) | [03 · Design](../03-design/README.md) | [04 · Implementation](../04-implementation/README.md) | **05 · Quality** |
+> |---|---|---|---|---|---|---|
+
+Related: [decisions.md](decisions.md) · [traceability.csv](traceability.csv)
+
+## Verification Strategy
+
+| Level            | Purpose                                                                       | Scope                              |
+| ---------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
+| Unit / component | Contracts and behaviour of each package with in-memory storage                | `packages/*/tests`                 |
+| Architecture     | Acyclic dependency graph and no infrastructure imports in `core` and `events` | `tests/architecture`               |
+| Chaos            | Convergence over every permutation, duplicate and crash-before-commit         | `tests/chaos`                      |
+| Integration      | Real PostgreSQL storage, outbox, wake-up and ORM bridges                      | `tests/integration`                |
+| Conformance      | One suite every storage implementation must pass                              | `packages/testing/src/conformance` |
+
+## Commands
+
+| Command                                 | Scope                                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run build` / `npm run typecheck`   | All packages, tests and `examples/` recipes                                              |
+| `npm test`                              | Package and architecture suites                                                          |
+| `npm run test:chaos`                    | Permutation chaos suites                                                                 |
+| `npm run test:integration`              | Live PostgreSQL suites ([`docker-compose.test.yaml`](../../../docker-compose.test.yaml)) |
+| `npm run lint` / `npm run format:check` | Static checks                                                                            |
+
+## Test Suites
+
+| Area                  | Tests                                                                                                                                                                                                                                                                                                                                                    | Use cases                                                                                                                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine and strategies | [`packages/events/tests/engine.spec.ts`](../../../packages/events/tests/engine.spec.ts), [`packages/events/tests/state-strategy.spec.ts`](../../../packages/events/tests/state-strategy.spec.ts), [`packages/events/tests/ordered-strategy.spec.ts`](../../../packages/events/tests/ordered-strategy.spec.ts)                                            | [UC-02](../01-requirements/03-use-case-details/deliverEvent/README.md)                                                                                                                                                                       |
+| Deferrals             | [`packages/events/tests/engine-deferrals.spec.ts`](../../../packages/events/tests/engine-deferrals.spec.ts)                                                                                                                                                                                                                                              | [UC-03](../01-requirements/03-use-case-details/deferEvent/README.md)                                                                                                                                                                         |
+| Dead letters          | [`packages/events/tests/engine-dlq-lifecycle.spec.ts`](../../../packages/events/tests/engine-dlq-lifecycle.spec.ts)                                                                                                                                                                                                                                      | [UC-04](../01-requirements/03-use-case-details/quarantineEvent/README.md), [UC-05](../01-requirements/03-use-case-details/listQuarantinedEvents/README.md), [UC-06](../01-requirements/03-use-case-details/replayQuarantinedEvent/README.md) |
+| Outbox                | [`packages/events/tests/outbox.spec.ts`](../../../packages/events/tests/outbox.spec.ts), [`tests/integration/postgres-outbox.integration.spec.ts`](../../../tests/integration/postgres-outbox.integration.spec.ts)                                                                                                                                       | [UC-01](../01-requirements/03-use-case-details/publishEvent/README.md)                                                                                                                                                                       |
+| Lifecycle and health  | [`packages/core/tests/hybrid-trigger-loop.spec.ts`](../../../packages/core/tests/hybrid-trigger-loop.spec.ts), [`tests/integration/postgres-notifier.integration.spec.ts`](../../../tests/integration/postgres-notifier.integration.spec.ts)                                                                                                             | [UC-07](../01-requirements/03-use-case-details/checkHealth/README.md), [UC-08](../01-requirements/03-use-case-details/startEngine/README.md), [UC-09](../01-requirements/03-use-case-details/stopEngine/README.md)                           |
+| Chaos                 | [`tests/chaos/causal.chaos.spec.ts`](../../../tests/chaos/causal.chaos.spec.ts), [`tests/chaos/crud-projection.chaos.spec.ts`](../../../tests/chaos/crud-projection.chaos.spec.ts), [`tests/chaos/ledger.chaos.spec.ts`](../../../tests/chaos/ledger.chaos.spec.ts), [`tests/chaos/transfer.chaos.spec.ts`](../../../tests/chaos/transfer.chaos.spec.ts) | [UC-02](../01-requirements/03-use-case-details/deliverEvent/README.md), [UC-03](../01-requirements/03-use-case-details/deferEvent/README.md)                                                                                                 |
+| Storage conformance   | [`tests/integration/postgres-conformance.integration.spec.ts`](../../../tests/integration/postgres-conformance.integration.spec.ts), [`packages/testing/tests/in-memory-conformance.spec.ts`](../../../packages/testing/tests/in-memory-conformance.spec.ts)                                                                                             | All                                                                                                                                                                                                                                          |

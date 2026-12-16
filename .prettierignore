@@ -1,0 +1,6 @@
+dist
+node_modules
+coverage
+package-lock.json
+tests/integration/prisma/generated
+examples/prisma/generated

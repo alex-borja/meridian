@@ -1,0 +1,27 @@
+@startuml use-case-packages
+skinparam linetype polyline
+left to right direction
+
+package "Publication" {
+    usecase uc01 as "publishEvent()"
+}
+package "Operations" {
+    usecase uc05 as "listQuarantinedEvents()"
+    usecase uc06 as "replayQuarantinedEvent()"
+    usecase uc07 as "checkHealth()"
+}
+package "Consumption" {
+    usecase uc02 as "deliverEvent()"
+    usecase uc03 as "deferEvent()"
+    usecase uc04 as "quarantineEvent()"
+}
+package "Lifecycle" {
+    usecase uc08 as "startEngine()"
+    usecase uc09 as "stopEngine()"
+}
+
+uc03 .[#green].> uc02 : <<extend>>\n[prerequisite / step missing]
+uc04 .[#green].> uc02 : <<extend>>\n[invalid / attempts exhausted]
+uc04 .[#green].> uc03 : <<extend>>\n[waiting limit reached]
+uc06 .[#green].> uc02 : <<include>>
+@enduml

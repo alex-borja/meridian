@@ -1,0 +1,45 @@
+@startuml stopEngine
+skinparam linetype polyline
+
+state ENGINE_RUNNING
+state ENGINE_STOPPED
+
+ENGINE_RUNNING -[#green]-> stopEngine
+note on link
+<b>Host Application</b> requests stop
+end note
+
+state stopEngine as "stopEngine()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> stops resumption
+    <b>System</b> lets in-flight work finish
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>System</b> waits within the grace period
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [work finished in time]
+    <b>System</b> releases the wake channel
+    end note
+
+    c -[#orange]-> [*]
+    note on link
+    [grace period exceeded]
+    <b>System</b> abandons unfinished work for later re-evaluation
+    <b>System</b> releases the wake channel
+    end note
+}
+
+stopEngine -[#green]-> ENGINE_STOPPED
+note on link
+stopped
+end note
+@enduml

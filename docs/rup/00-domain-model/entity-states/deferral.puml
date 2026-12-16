@@ -1,0 +1,15 @@
+@startuml deferral
+skinparam linetype polyline
+hide empty description
+
+[*] --> PARKED : <sub><b>consumer</b></sub>\n<sub>waits for prerequisite</sub>
+[*] --> PENDING : <sub><b>consumer</b></sub>\n<sub>prerequisite already known</sub>
+PARKED --> PENDING : <sub><b>system</b></sub>\n<sub>prerequisite applied</sub>
+PENDING --> CLAIMED : <sub><b>system</b></sub>\n<sub>claims for re-evaluation</sub>
+CLAIMED --> CLAIMED : <sub><b>system</b></sub>\n<sub>claim expired, reclaimed</sub>
+CLAIMED --> PENDING : <sub><b>system</b></sub>\n<sub>failed, tried again after delay</sub>
+CLAIMED --> PARKED : <sub><b>system</b></sub>\n<sub>prerequisite still unknown</sub>
+CLAIMED --> DEAD : <sub><b>system</b></sub>\n<sub>attempts exhausted</sub>
+CLAIMED --> [*] : <sub><b>system</b></sub>\n<sub>fact applied or settled</sub>
+DEAD --> PARKED : <sub><b>operator</b></sub>\n<sub>replay revives</sub>
+@enduml

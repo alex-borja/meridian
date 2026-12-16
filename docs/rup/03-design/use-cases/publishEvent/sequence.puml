@@ -1,0 +1,26 @@
+@startuml publishEvent-sequence
+title publishEvent() - publish a fact with its business change
+hide footbox
+
+participant "Producer handler\n(ctx.tx)" as H
+participant OutboxWriter as W
+participant OutboxStore as S
+participant OutboxRelay as R
+participant "deliverBatch\n(host)" as D
+participant "Message Broker" as MB
+
+H -> W : publish(tx, message)
+W -> S : append(tx, stream, entries)
+note right : commits or rolls back with the domain change
+...after commit (wake or level sweep)...
+R -> S : claim(stream, limit, leaseMs)
+R -> D : deliverBatch(records, signal)
+D -> MB : send
+alt delivered
+    R -> S : settle(delivered)
+else transient failure
+    R -> S : settle(retry, availableAt)
+else permanent failure / attempts exhausted
+    R -> S : settle(dead)
+end
+@enduml

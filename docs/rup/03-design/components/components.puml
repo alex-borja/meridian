@@ -1,0 +1,25 @@
+@startuml components
+skinparam linetype polyline
+top to bottom direction
+
+package "Toolkit (@meridian/*)" {
+    component "@meridian/core" as core
+    component "@meridian/events" as events
+    component "@meridian/postgres" as pg
+    component "@meridian/testing" as testing
+}
+
+package "Recipes (not packages)" {
+    component "Transport recipe\n(webhook | queue | log)" as recipe
+}
+
+database "PostgreSQL" as DB
+
+events --> core
+pg --> events
+pg --> core
+testing --> events
+testing --> core
+recipe ..> events : engine.process(envelope)
+pg --> DB
+@enduml

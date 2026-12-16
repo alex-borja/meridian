@@ -1,0 +1,74 @@
+@startuml replayQuarantinedEvent
+skinparam linetype polyline
+
+state FACT_QUARANTINED
+state FACT_QUARANTINED_OUT as "FACT_QUARANTINED"
+state ENGINE_RUNNING
+
+FACT_QUARANTINED -[#green]-> replayQuarantinedEvent
+note on link
+<b>Operator</b> requests replay of one or a batch of quarantined facts
+end note
+
+state replayQuarantinedEvent as "replayQuarantinedEvent()" {
+    state " " as S1
+    state " " as S2
+    state c <<choice>>
+    state r <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> allows introducing
+    • consumer and fact identity, identity list or batch size
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>Operator</b> introduces the selection
+    end note
+
+    c -[#blue]-> [*]
+    note on link
+    [not found]
+    <b>System</b> presents a no-op notice
+    end note
+
+    c -[#green]-> S2
+    note on link
+    [quarantined and not replayed]
+    <b>System</b> includes deliverEvent() judgement
+    end note
+
+    S2 -[#green]-> r
+    note on link
+    <b>System</b> applies the same rules as a delivery
+    end note
+
+    r -[#green]-> [*]
+    note on link
+    [applied, ignored or waiting again]
+    <b>System</b> marks the fact replayed
+    end note
+
+    r -[#red]-> [*]
+    note on link
+    [quarantined again]
+    <b>System</b> keeps it unreplayed with the new reason
+    end note
+}
+
+replayQuarantinedEvent -[#green]-> ENGINE_RUNNING
+note on link
+fact(s) replayed
+end note
+
+replayQuarantinedEvent -[#red]-> FACT_QUARANTINED_OUT
+note on link
+quarantined again
+end note
+
+replayQuarantinedEvent -[#blue]-> FACT_QUARANTINED_OUT
+note on link
+nothing to replay
+end note
+@enduml

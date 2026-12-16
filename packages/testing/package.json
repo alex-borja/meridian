@@ -1,0 +1,52 @@
+{
+  "name": "@meridian/testing",
+  "version": "0.3.0",
+  "description": "Meridian testing utilities: in-memory adapters and chaos helpers for out-of-order event tests.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meridian-toolkit/meridian.git",
+    "directory": "packages/testing"
+  },
+  "homepage": "https://github.com/meridian-toolkit/meridian/tree/main/packages/testing#readme",
+  "bugs": {
+    "url": "https://github.com/meridian-toolkit/meridian/issues"
+  },
+  "license": "MIT",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@meridian/core": "^0.3.0",
+    "@meridian/events": "^0.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "keywords": [
+    "typescript",
+    "event-driven",
+    "meridian",
+    "testing",
+    "chaos"
+  ]
+}

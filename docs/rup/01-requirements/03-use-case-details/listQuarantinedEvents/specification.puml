@@ -1,0 +1,48 @@
+@startuml listQuarantinedEvents
+skinparam linetype polyline
+
+state ENGINE_RUNNING
+state ENGINE_RUNNING_OUT as "ENGINE_RUNNING"
+
+ENGINE_RUNNING -[#green]-> listQuarantinedEvents
+note on link
+<b>Operator</b> requests quarantined facts
+end note
+
+state listQuarantinedEvents as "listQuarantinedEvents()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> allows introducing
+    • page size
+    • continuation point
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>Operator</b> introduces the page request
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [matches found]
+    <b>System</b> presents quarantined facts
+    • identity, type, reason, occurrences, times
+    • replayed flag
+    end note
+
+    c -[#blue]-> [*]
+    note on link
+    [no match]
+    <b>System</b> presents an empty result
+    end note
+
+}
+
+listQuarantinedEvents -[#green]-> ENGINE_RUNNING_OUT
+note on link
+listing presented
+end note
+@enduml

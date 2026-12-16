@@ -1,0 +1,47 @@
+@startuml domain-model
+!theme plain
+hide circle
+hide empty members
+skinparam linetype polyline
+
+class "Producer Service" as ProducerService
+class "Domain Event" as DomainEvent
+class "Event Type" as EventType
+class "Consistency Mode" as ConsistencyMode
+class "Consumer Service" as ConsumerService
+
+class "Entity" as Entity
+class "Entity Change" as EntityChange
+class "Upsert" as Upsert
+class "Deletion" as Deletion
+class "Domain Action" as DomainAction
+class "Entity Aspect" as EntityAspect
+class "Latest Applied Fact" as LatestAppliedFact
+class "Deletion Record" as DeletionRecord
+class "Prerequisite" as Prerequisite
+
+class "Quarantined Event" as QuarantinedEvent
+class "Deferral" as Deferral
+
+ProducerService -d- DomainEvent : emits
+EventType -l- DomainEvent : is of
+EventType -d- ConsistencyMode : governed by
+DomainEvent -d- ConsumerService : is received by
+DomainEvent -r- EntityChange : announces
+
+EntityChange <|-d- Upsert
+EntityChange <|-d- Deletion
+EntityChange <|-d- DomainAction
+EntityChange -r- Entity : affects
+Entity *-d- EntityAspect : has
+EntityChange ..> Prerequisite : may require
+Prerequisite ..> Entity : refers to
+LatestAppliedFact -r- EntityAspect : is latest for
+DeletionRecord -r- Entity : records deletion of
+ConsumerService -d- LatestAppliedFact : keeps
+ConsumerService -d- DeletionRecord : keeps
+
+QuarantinedEvent .u.> DomainEvent : holds\nfact
+Deferral .u.> DomainEvent : holds\nfact
+Deferral ..> Prerequisite : waits for
+@enduml

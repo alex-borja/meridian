@@ -1,0 +1,35 @@
+@startuml deliverEvent-sequence
+title deliverEvent() - judge a delivered fact
+hide footbox
+
+participant "Transport recipe" as T
+participant EventEngine as E
+participant EnvelopePipeline as P
+participant InboundDispatcher as D
+participant "ConsistencyStrategy" as S
+participant "EventHandler\n(ctx.tx)" as H
+
+T -> E : process(envelope, {attempt})
+E -> D : dispatch(envelope)
+D -> P : execute(envelope, attempt)
+alt no handler for type
+    P --> D : unknown_type
+    D --> E : ignored / dead_lettered / retryable_error
+else upcast or validation fails
+    P --> D : failed (NonRetryableError)
+    D --> E : dead_lettered
+else one transaction
+    P -> S : inbox.claim + locks.lockAll + evaluate
+    alt already claimed or older / deleted
+        S --> P : duplicate / stale_ignored / tombstoned
+    else predecessor missing
+        S --> P : deferred (see deferEvent)
+    else admissible
+        P -> H : handler(payload, ctx)
+        P -> S : commit positions, fulfill keys
+        P --> D : applied
+    end
+end
+E --> T : DispatchResult
+note over T, H : handler error -> rollback -> retryable_error
+@enduml

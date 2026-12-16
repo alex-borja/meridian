@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MERIDIAN_TEST_PG_URL: postgres://meridian:meridian@localhost:55432/meridian_test
+      MERIDIAN_REQUIRE_POSTGRES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+          cache: npm
+      - name: Verify git tag matches every publishable package version
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+            const tag = process.env.GITHUB_REF_NAME ?? "";
+            const expected = tag.replace(/^v/, "");
+            const root = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const dirs = root.workspaces.flatMap((w) =>
+              w.endsWith("/*")
+                ? fs.readdirSync(w.slice(0, -2), { withFileTypes: true })
+                    .filter((e) => e.isDirectory())
+                    .map((e) => path.join(w.slice(0, -2), e.name))
+                : [w],
+            );
+            const mismatches = [];
+            let checked = 0;
+            for (const dir of dirs) {
+              const file = path.join(dir, "package.json");
+              if (!fs.existsSync(file)) continue;
+              const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+              if (pkg.private) continue;
+              checked++;
+              if (pkg.version !== expected) mismatches.push(`${pkg.name}@${pkg.version}`);
+            }
+            if (!/^v\d+\.\d+\.\d+/.test(tag) || checked === 0 || mismatches.length > 0) {
+              console.error(`Tag "${tag}" does not match package versions: ${mismatches.join(", ") || "(none checked)"}`);
+              process.exit(1);
+            }
+            console.log(`Tag ${tag} matches ${checked} publishable packages.`);
+          '
+      - run: npm ci
+      - run: npm ci --prefix examples
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run typecheck --prefix examples
+      - run: npm test
+      - run: npm run test:arch
+      - run: npm run test:chaos
+      - run: docker compose -f docker-compose.test.yaml up -d --wait
+      - run: npm run test:integration
+      - name: Tear down test stack
+        if: always()
+        run: docker compose -f docker-compose.test.yaml down -v
+      - run: npm publish --workspaces --ignore-scripts --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,0 +1,20 @@
+@startuml stopEngine-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as In
+rectangle #CDEBA5 ":ENGINE_STOPPED" as OutStopped
+rectangle #CDEBA5 ":ENGINE_STOPPED" as OutGrace
+
+package stopEngine as "stopEngine()" {
+    rectangle #629EF9 LifecycleBoundary
+    rectangle #b5bd68 EngineLifecycleControl
+    rectangle #b5bd68 DeferEventControl
+}
+
+In --> LifecycleBoundary : <font size=8>stopEngine()
+LifecycleBoundary --> EngineLifecycleControl : <font size=8>stop()
+EngineLifecycleControl --> DeferEventControl : <font size=8>stopResumption()\n<font size=8>awaitInFlight(grace)
+LifecycleBoundary ..[#green]> OutStopped : <font size=8>engineStopped
+LifecycleBoundary ..[#orange]> OutGrace : <font size=8>[E1] graceExceeded\n<font size=8>(unfinished work\n<font size=8>re-evaluated later)
+@enduml

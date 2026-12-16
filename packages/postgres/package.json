@@ -1,0 +1,99 @@
+{
+  "name": "@meridian/postgres",
+  "version": "0.3.0",
+  "description": "Meridian PostgreSQL storage: single-transaction inbox/watermarks/locks with raw pg, Prisma, Drizzle and Kysely bridges, LISTEN/NOTIFY wakeups and retention pruning.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meridian-toolkit/meridian.git",
+    "directory": "packages/postgres"
+  },
+  "homepage": "https://github.com/meridian-toolkit/meridian/tree/main/packages/postgres#readme",
+  "bugs": {
+    "url": "https://github.com/meridian-toolkit/meridian/issues"
+  },
+  "license": "MIT",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./prisma": {
+      "types": "./dist/types/prisma/index.d.ts",
+      "import": "./dist/esm/prisma/index.js",
+      "require": "./dist/cjs/prisma/index.js"
+    },
+    "./drizzle": {
+      "types": "./dist/types/drizzle/index.d.ts",
+      "import": "./dist/esm/drizzle/index.js",
+      "require": "./dist/cjs/drizzle/index.js"
+    },
+    "./kysely": {
+      "types": "./dist/types/kysely/index.d.ts",
+      "import": "./dist/esm/kysely/index.js",
+      "require": "./dist/cjs/kysely/index.js"
+    }
+  },
+  "sideEffects": false,
+  "typesVersions": {
+    "*": {
+      "prisma": [
+        "./dist/types/prisma/index.d.ts"
+      ],
+      "drizzle": [
+        "./dist/types/drizzle/index.d.ts"
+      ],
+      "kysely": [
+        "./dist/types/kysely/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@meridian/core": "^0.3.0",
+    "@meridian/events": "^0.3.0"
+  },
+  "peerDependencies": {
+    "pg": ">=8.0.0",
+    "@prisma/client": ">=5.0.0",
+    "drizzle-orm": ">=0.30.0",
+    "kysely": ">=0.27.0"
+  },
+  "peerDependenciesMeta": {
+    "@prisma/client": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "kysely": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "keywords": [
+    "typescript",
+    "event-driven",
+    "meridian",
+    "postgres",
+    "prisma",
+    "drizzle",
+    "kysely"
+  ]
+}

@@ -1,0 +1,53 @@
+@startuml publishEvent
+skinparam linetype polyline
+
+state ENGINE_RUNNING
+state ENGINE_RUNNING_OUT as "ENGINE_RUNNING"
+
+ENGINE_RUNNING -[#green]-> publishEvent
+note on link
+<b>Producer Application</b> requests publication
+• fact of a defined event type
+• together with its business change
+end note
+
+state publishEvent as "publishEvent()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> allows introducing
+    • fact content and entity reference
+    • optional version
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>Producer Application</b> submits the fact
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [content matches event type and change commits]
+    <b>System</b> records fact with its change
+    <b>System</b> hands the fact to the Message Broker
+    end note
+
+    c -[#red]-> [*]
+    note on link
+    [content invalid or change not committed]
+    <b>System</b> presents rejection reason
+    end note
+}
+
+publishEvent -[#green]-> ENGINE_RUNNING_OUT
+note on link
+fact published
+end note
+
+publishEvent -[#red]-> ENGINE_RUNNING_OUT
+note on link
+rejected, nothing published
+end note
+@enduml

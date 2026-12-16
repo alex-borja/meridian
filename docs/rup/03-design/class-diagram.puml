@@ -1,0 +1,51 @@
+@startuml class-diagram
+skinparam linetype polyline
+hide empty members
+left to right direction
+
+package "@meridian/core" {
+    class HybridTriggerLoop {
+        +start() / stop() / trigger()
+    }
+}
+
+package "@meridian/events" {
+    interface EventEngine {
+        +handle(definition, handler)
+        +process(envelope)
+        +drainOnce()
+        +start() / stop() / health()
+    }
+    class InboundDispatcher
+    class DeferralDrainer
+    class DeadLetterWriter
+    interface DeadLetterApi {
+        +list() / replay() / replayBatch()
+    }
+    interface ConsistencyStrategy
+    class IdempotentStrategy
+    class StateConvergenceStrategy
+    class OrderedSequenceStrategy
+    interface EventStorage
+    class OutboxRelay {
+        +relayOnce() / start() / stop()
+    }
+}
+
+package "@meridian/postgres" {
+    class PostgresStorage
+}
+
+EventEngine ..> InboundDispatcher
+EventEngine ..> DeferralDrainer
+EventEngine ..> DeadLetterApi
+InboundDispatcher ..> ConsistencyStrategy
+InboundDispatcher ..> DeadLetterWriter
+InboundDispatcher ..> EventStorage
+DeferralDrainer ..> HybridTriggerLoop
+OutboxRelay ..> HybridTriggerLoop
+ConsistencyStrategy <|.. IdempotentStrategy
+ConsistencyStrategy <|.. StateConvergenceStrategy
+ConsistencyStrategy <|.. OrderedSequenceStrategy
+EventStorage <|.. PostgresStorage
+@enduml

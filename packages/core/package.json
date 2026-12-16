@@ -1,0 +1,52 @@
+{
+  "name": "@meridian/core",
+  "version": "0.3.0",
+  "description": "Meridian core: zero-dependency config loading (Standard Schema), HybridTriggerLoop, typed errors, Logger and TelemetrySink. Optional for @meridian/events adopters.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meridian-toolkit/meridian.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/meridian-toolkit/meridian/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/meridian-toolkit/meridian/issues"
+  },
+  "license": "MIT",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "keywords": [
+    "typescript",
+    "event-driven",
+    "meridian",
+    "core",
+    "config",
+    "standard-schema",
+    "trigger-loop",
+    "backoff",
+    "zero-dependency"
+  ]
+}

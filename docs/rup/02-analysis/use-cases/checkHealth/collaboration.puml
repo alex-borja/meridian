@@ -1,0 +1,20 @@
+@startuml checkHealth-analysis
+skinparam linetype polyline
+left to right direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as In
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutOk
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutDegraded
+rectangle #CDEBA5 ":ENGINE_STOPPED" as OutStopped
+
+package checkHealth as "checkHealth()" {
+    rectangle #629EF9 HealthBoundary
+    rectangle #b5bd68 CheckHealthControl
+}
+
+In --> HealthBoundary : <font size=8>checkHealth()
+HealthBoundary --> CheckHealthControl : <font size=8>evaluate() :\n<font size=8>HealthReport
+HealthBoundary ..[#green]> OutOk : <font size=8>statusOk
+HealthBoundary ..[#orange]> OutDegraded : <font size=8>[E1] statusDegraded\n<font size=8>(resumption failing)
+HealthBoundary ..[#red]> OutStopped : <font size=8>[E2] statusStopped\n<font size=8>(engine not running)
+@enduml

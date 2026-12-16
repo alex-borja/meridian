@@ -1,0 +1,20 @@
+@startuml startEngine-sequence
+title startEngine() - start the delivery engine
+hide footbox
+
+actor "Host Application" as H
+participant EventEngine as E
+participant WakeNotifier as N
+participant HybridTriggerLoop as L
+
+H -> E : start()
+alt state created
+    E -> N : subscribe(deferral channel, trigger)
+    E -> L : start()
+    E --> H : started
+else state started
+    E --> H : no-op
+else stopped before
+    E --> H : ENGINE_STOPPED
+end
+@enduml

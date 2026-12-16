@@ -1,0 +1,15 @@
+@startuml stopEngine-sequence
+title stopEngine() - stop the delivery engine
+hide footbox
+
+actor "Host Application" as H
+participant EventEngine as E
+participant HybridTriggerLoop as L
+participant WakeNotifier as N
+
+H -> E : stop({drainTimeoutMs})
+E -> L : stop(drainTimeoutMs)
+L --> E : in-flight drained or timed out
+E -> N : unsubscribe + close()
+E --> H : stopped (idempotent)
+@enduml

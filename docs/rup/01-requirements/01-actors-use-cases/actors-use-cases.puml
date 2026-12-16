@@ -1,0 +1,46 @@
+@startuml actors-use-cases
+skinparam linetype polyline
+left to right direction
+
+actor "Host Application" as Host
+actor "Producer Application" as Producer
+actor "Consumer Application" as Consumer
+actor "Message Broker" as Broker
+actor "Operator" as Operator
+actor "Platform Monitor" as Monitor
+
+Producer --|> Host
+Consumer --|> Host
+Producer -[hidden]d- Consumer
+
+package "Publication" {
+    usecase uc01 as "publishEvent()"
+}
+package "Consumption" {
+    usecase uc02 as "deliverEvent()"
+    usecase uc03 as "deferEvent()"
+    usecase uc04 as "quarantineEvent()"
+}
+package "Operations" {
+    usecase uc05 as "listQuarantinedEvents()"
+    usecase uc06 as "replayQuarantinedEvent()"
+    usecase uc07 as "checkHealth()"
+}
+package "Lifecycle" {
+    usecase uc08 as "startEngine()"
+    usecase uc09 as "stopEngine()"
+}
+
+Producer -- uc01
+uc01 -- Broker
+uc02 -- Broker
+uc03 -- Broker
+uc04 -- Broker
+Consumer -- uc02
+Operator -- uc05
+Operator -- uc06
+Operator -- uc07
+Monitor -- uc07
+Host -- uc08
+Host -- uc09
+@enduml

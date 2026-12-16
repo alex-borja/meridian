@@ -1,0 +1,18 @@
+@startuml context
+skinparam linetype polyline
+top to bottom direction
+
+state ENGINE_STOPPED
+state ENGINE_RUNNING
+state FACT_WAITING
+state FACT_QUARANTINED
+
+[*] --> ENGINE_STOPPED
+ENGINE_STOPPED --> ENGINE_RUNNING : startEngine()
+ENGINE_RUNNING --> ENGINE_STOPPED : stopEngine()
+ENGINE_RUNNING --> FACT_WAITING : deferEvent()
+FACT_WAITING --> ENGINE_RUNNING : deliverEvent()
+FACT_WAITING --> FACT_QUARANTINED : quarantineEvent()
+ENGINE_RUNNING --> FACT_QUARANTINED : quarantineEvent()
+FACT_QUARANTINED --> ENGINE_RUNNING : replayQuarantinedEvent()
+@enduml

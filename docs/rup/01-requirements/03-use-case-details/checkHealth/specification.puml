@@ -1,0 +1,49 @@
+@startuml checkHealth
+skinparam linetype polyline
+
+state ENGINE_ANY as "ENGINE_RUNNING or ENGINE_STOPPED"
+state ENGINE_ANY_OUT as "ENGINE_RUNNING or ENGINE_STOPPED"
+
+ENGINE_ANY -[#green]-> checkHealth
+note on link
+<b>Platform Monitor</b> requests health
+end note
+
+state checkHealth as "checkHealth()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> reads the engine and resumption activity state
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>System</b> derives the overall status
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [engine running, resumption healthy]
+    <b>System</b> presents status ok
+    end note
+
+    c -[#orange]-> [*]
+    note on link
+    [engine running, resumption failing and backing off]
+    <b>System</b> presents status degraded with the latest failure
+    end note
+
+    c -[#red]-> [*]
+    note on link
+    [engine not started or already stopped]
+    <b>System</b> presents status stopped
+    end note
+}
+
+checkHealth -[#green]-> ENGINE_ANY_OUT
+note on link
+status presented
+end note
+@enduml

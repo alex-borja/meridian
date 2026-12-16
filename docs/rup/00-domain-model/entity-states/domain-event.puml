@@ -1,0 +1,35 @@
+@startuml domain-event
+skinparam linetype polyline
+hide empty description
+
+state applied
+state duplicate
+state stale_ignored
+state tombstoned
+state ignored
+state deferred
+state dead_lettered
+state retryable_error
+state rejected
+
+[*] --> applied : <sub><b>consumer</b></sub>\n<sub>new and newest fact applied</sub>
+[*] --> duplicate : <sub><b>consumer</b></sub>\n<sub>already applied</sub>
+[*] --> stale_ignored : <sub><b>consumer</b></sub>\n<sub>newer fact exists</sub>
+[*] --> tombstoned : <sub><b>consumer</b></sub>\n<sub>deleted at or after it</sub>
+[*] --> ignored : <sub><b>consumer</b></sub>\n<sub>unknown type, policy ignore</sub>
+[*] --> deferred : <sub><b>consumer</b></sub>\n<sub>prerequisite unknown</sub>
+[*] --> dead_lettered : <sub><b>consumer</b></sub>\n<sub>invalid, unknown type or attempts spent</sub>
+[*] --> retryable_error : <sub><b>consumer</b></sub>\n<sub>handler failed, attempts left</sub>
+[*] --> rejected : <sub><b>consumer</b></sub>\n<sub>no message identity</sub>
+deferred --> applied : <sub><b>consumer</b></sub>\n<sub>prerequisite applied</sub>
+deferred --> deferred : <sub><b>consumer</b></sub>\n<sub>still unknown</sub>
+deferred --> dead_lettered : <sub><b>consumer</b></sub>\n<sub>deferrals exhausted</sub>
+dead_lettered --> applied : <sub><b>operator</b></sub>\n<sub>replays</sub>
+applied --> [*]
+duplicate --> [*]
+stale_ignored --> [*]
+tombstoned --> [*]
+ignored --> [*]
+retryable_error --> [*]
+rejected --> [*]
+@enduml

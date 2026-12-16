@@ -1,0 +1,20 @@
+@startuml deployment
+skinparam linetype polyline
+top to bottom direction
+
+node "Host process (Node >= 20.19)\none per replica" as Host {
+    artifact "Business code\n(handlers, transport recipe)" as Biz
+    component EventEngine
+    component "OutboxRelay (opt.)" as Relay
+}
+
+database "PostgreSQL" as DB
+queue "Message transport" as MB
+
+Biz --> EventEngine : process(envelope)
+Biz --> Relay : start / stop
+EventEngine --> DB : one transaction per delivery\nLISTEN / NOTIFY wake
+Relay --> DB : claim / settle
+Relay --> MB : deliverBatch
+MB --> Biz : deliver
+@enduml

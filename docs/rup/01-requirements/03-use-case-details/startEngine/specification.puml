@@ -1,0 +1,49 @@
+@startuml startEngine
+skinparam linetype polyline
+
+state ENGINE_STOPPED
+state ENGINE_STOPPED_OUT as "ENGINE_STOPPED"
+state ENGINE_RUNNING
+
+ENGINE_STOPPED -[#green]-> startEngine
+note on link
+<b>Host Application</b> requests start
+end note
+
+state startEngine as "startEngine()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> checks the engine was never stopped
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>System</b> activates resumption and wake-up listening
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [never stopped]
+    <b>System</b> presents running status
+    end note
+
+    c -[#red]-> [*]
+    note on link
+    [engine was stopped before]
+    <b>System</b> presents refusal reason
+    end note
+}
+
+startEngine -[#green]-> ENGINE_RUNNING
+note on link
+started
+end note
+
+startEngine -[#red]-> ENGINE_STOPPED_OUT
+note on link
+refused, stays stopped
+end note
+@enduml

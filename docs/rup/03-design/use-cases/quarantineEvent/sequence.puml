@@ -1,0 +1,22 @@
+@startuml quarantineEvent-sequence
+title quarantineEvent() - set an unusable fact aside
+hide footbox
+
+participant InboundDispatcher as D
+participant DeadLetterWriter as W
+participant DeadLetterStore as S
+participant EngineObserver as O
+
+D -> W : write(envelope, reason, error)
+W -> S : upsert(consumerId, envelope, reason)
+alt first occurrence or repeated
+    S --> W : DeadLetterRecord (occurrences)
+    W --> D : written
+    D -> O : deadLettered(record) (hooks isolated)
+    D --> D : result dead_lettered
+else concurrent delivery already settled
+    W --> D : duplicate
+    D --> D : result duplicate
+end
+note over D, S : storage failure -> result retryable_error
+@enduml

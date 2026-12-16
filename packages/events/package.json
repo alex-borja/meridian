@@ -1,0 +1,73 @@
+{
+  "name": "@meridian/events",
+  "version": "0.3.0",
+  "description": "Meridian events: transport-agnostic consumer convergence engine (inbox dedup, state/ordered convergence, durable deferrals, deduplicated DLQ) sharing one transaction with your handler.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meridian-toolkit/meridian.git",
+    "directory": "packages/events"
+  },
+  "homepage": "https://github.com/meridian-toolkit/meridian/tree/main/packages/events#readme",
+  "bugs": {
+    "url": "https://github.com/meridian-toolkit/meridian/issues"
+  },
+  "license": "MIT",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./ports": {
+      "types": "./dist/types/ports/index.d.ts",
+      "import": "./dist/esm/ports/index.js",
+      "require": "./dist/cjs/ports/index.js"
+    },
+    "./outbox": {
+      "types": "./dist/types/outbox/index.d.ts",
+      "import": "./dist/esm/outbox/index.js",
+      "require": "./dist/cjs/outbox/index.js"
+    }
+  },
+  "sideEffects": false,
+  "typesVersions": {
+    "*": {
+      "ports": [
+        "./dist/types/ports/index.d.ts"
+      ],
+      "outbox": [
+        "./dist/types/outbox/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@meridian/core": "^0.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "keywords": [
+    "typescript",
+    "event-driven",
+    "meridian",
+    "events",
+    "inbox",
+    "outbox",
+    "out-of-order"
+  ]
+}

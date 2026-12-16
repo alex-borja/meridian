@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+tests/integration/prisma/generated/
+examples/prisma/generated/

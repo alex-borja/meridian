@@ -1,0 +1,30 @@
+{
+  "name": "meridian-examples",
+  "private": true,
+  "type": "module",
+  "description": "Copy-pasteable Meridian transport recipes. Typechecked against ../packages/*/src (see tsconfig.json).",
+  "scripts": {
+    "generate": "prisma generate --schema prisma/schema.prisma",
+    "typecheck": "npm run generate && tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/microservices": "^11.0.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@resilientmq/core": "3.0.1",
+    "@resilientmq/prisma-connector": "0.1.1",
+    "@types/amqplib": "^0.10.7",
+    "@types/aws-lambda": "^8.10.150",
+    "@types/node": "^24.6.0",
+    "amqplib": "^0.10.8",
+    "fastify": "^5.0.0",
+    "kafkajs": "^2.2.4",
+    "prisma": "7.10.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typescript": "^6.0.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,28 @@
+@startuml quarantineEvent-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as FromDeliver
+rectangle #CDEBA5 ":FACT_WAITING" as FromDefer
+rectangle #CDEBA5 ":FACT_QUARANTINED" as OutQuarantined
+rectangle #CDEBA5 ":FACT_QUARANTINED" as OutKnown
+
+package quarantineEvent as "quarantineEvent()" {
+    rectangle #629EF9 DeliveryBoundary
+    rectangle #b5bd68 QuarantineEventControl
+    rectangle #F2AC4E QuarantineRepository
+    rectangle #F2AC4E QuarantinedEvent
+    rectangle #F2AC4E WaitingEventRepository
+    rectangle #F2AC4E DomainEvent
+}
+
+FromDeliver --> DeliveryBoundary : <font size=8>[invalid content]\n<font size=8>[attempts exhausted]
+FromDefer --> DeliveryBoundary : <font size=8>[deferral limit reached]
+DeliveryBoundary --> QuarantineEventControl : <font size=8>setAside(fact,\n<font size=8>reason)
+QuarantineEventControl -d-> QuarantineRepository : <font size=8>isQuarantined(fact) :\n<font size=8>boolean\n<font size=8>save(quarantined)
+QuarantineRepository -d- QuarantinedEvent
+QuarantinedEvent -d- DomainEvent
+QuarantineEventControl -d-> WaitingEventRepository : <font size=8>release(fact)
+DeliveryBoundary ..[#green]> OutQuarantined : <font size=8>acknowledge (set aside)
+DeliveryBoundary ..[#orange]> OutKnown : <font size=8>[E1] alreadyQuarantined
+@enduml

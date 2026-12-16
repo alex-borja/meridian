@@ -1,0 +1,68 @@
+@startuml deferEvent
+skinparam linetype polyline
+
+state ENGINE_RUNNING
+state FACT_WAITING
+state FACT_WAITING_IN as "FACT_WAITING"
+state FACT_QUARANTINED
+state ENGINE_RUNNING_OUT as "ENGINE_RUNNING"
+
+ENGINE_RUNNING -[#green]-> deferEvent
+note on link
+[prerequisite entity or preceding step unknown]
+<b>Message Broker</b> delivered the fact (deliverEvent())
+end note
+
+FACT_WAITING_IN -[#blue]-> deferEvent
+note on link
+[delay elapsed or prerequisite applied]
+end note
+
+state deferEvent as "deferEvent()" {
+    state " " as S1
+    state c <<choice>>
+
+    [*] -[#green]-> S1
+    note on link
+    <b>System</b> re-checks the prerequisite entity or preceding step
+    end note
+
+    S1 -[#green]-> c
+    note on link
+    <b>System</b> counts the attempt
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [still unknown, attempts remain]
+    <b>System</b> holds the fact and schedules a later attempt
+    end note
+
+    c -[#blue]-> [*]
+    note on link
+    [prerequisite or preceding step applied]
+    <b>System</b> resumes evaluation of the fact
+    end note
+
+    c -[#red]-> [*]
+    note on link
+    [attempt limit reached]
+    <b>System</b> extends with quarantineEvent()
+    end note
+}
+
+deferEvent -[#green]-> FACT_WAITING
+note on link
+fact held
+end note
+
+deferEvent -[#blue]-> ENGINE_RUNNING_OUT
+note on link
+fact re-evaluated by deliverEvent()
+end note
+
+deferEvent -[#red]-> FACT_QUARANTINED
+note on link
+quarantineEvent()
+end note
+@enduml

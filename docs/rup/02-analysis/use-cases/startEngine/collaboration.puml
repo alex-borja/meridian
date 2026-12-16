@@ -1,0 +1,20 @@
+@startuml startEngine-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":ENGINE_STOPPED" as In
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutRunning
+rectangle #CDEBA5 ":ENGINE_STOPPED" as OutRefused
+
+package startEngine as "startEngine()" {
+    rectangle #629EF9 LifecycleBoundary
+    rectangle #b5bd68 EngineLifecycleControl
+    rectangle #b5bd68 DeferEventControl
+}
+
+In --> LifecycleBoundary : <font size=8>startEngine()
+LifecycleBoundary --> EngineLifecycleControl : <font size=8>start()
+EngineLifecycleControl --> DeferEventControl : <font size=8>startResumption()
+LifecycleBoundary ..[#green]> OutRunning : <font size=8>engineStarted
+LifecycleBoundary ..[#red]> OutRefused : <font size=8>[E1] startRefused\n<font size=8>(engine was stopped before)
+@enduml

@@ -1,0 +1,26 @@
+@startuml publishEvent-analysis
+skinparam linetype polyline
+top to bottom direction
+
+rectangle #CDEBA5 ":ENGINE_RUNNING" as In
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutOk
+rectangle #CDEBA5 ":ENGINE_RUNNING" as OutRejected
+
+package publishEvent as "publishEvent()" {
+    rectangle #629EF9 PublicationBoundary
+    rectangle #b5bd68 PublishEventControl
+    rectangle #F2AC4E EventType
+    rectangle #F2AC4E DomainEvent
+    rectangle #F2AC4E EventRepository
+    rectangle #629EF9 BrokerGateway
+}
+
+In --> PublicationBoundary : <font size=8>publishEvent(change,\n<font size=8>fact)
+PublicationBoundary --> PublishEventControl : <font size=8>record(fact)
+PublishEventControl --> EventType : <font size=8>conformsTo(fact) :\n<font size=8>boolean
+PublishEventControl -d-> EventRepository : <font size=8>save(fact)
+EventRepository -d- DomainEvent
+PublishEventControl --> BrokerGateway : <font size=8>handOver(fact)
+PublicationBoundary ..[#green]> OutOk : <font size=8>factPublished
+PublicationBoundary ..[#red]> OutRejected : <font size=8>[E1] factRejected
+@enduml

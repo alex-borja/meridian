@@ -1,0 +1,18 @@
+@startuml checkHealth-sequence
+title checkHealth() - report engine health
+hide footbox
+
+actor "Platform Monitor" as M
+participant EventEngine as E
+participant HybridTriggerLoop as L
+
+M -> E : health()
+E -> L : state
+alt engine not started / stopped
+    E --> M : {status: stopped}
+else drainer in backoff
+    E --> M : {status: degraded, lastError}
+else
+    E --> M : {status: ok}
+end
+@enduml

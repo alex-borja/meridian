@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose a new capability or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the API or behavior you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: package
+    attributes:
+      label: Related package
+      multiple: true
+      options:
+        - "@meridian/core"
+        - "@meridian/ports"
+        - "@meridian/events"
+        - "@meridian/jobs"
+        - "@meridian/runtime"
+        - "@meridian/tck"
+        - "@meridian/storage-postgres"
+        - "@meridian/orm-prisma"
+        - "@meridian/broker-rabbitmq"
+        - "@meridian/broker-kafka"
+        - "@meridian/broker-sqs"
+        - "@meridian/nest"
+        - "New adapter"

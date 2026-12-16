@@ -1,0 +1,13 @@
+@startuml published-fact
+skinparam linetype polyline
+hide empty description
+
+[*] --> PENDING : <sub><b>producer</b></sub>\n<sub>change committed</sub>
+PENDING --> CLAIMED : <sub><b>system</b></sub>\n<sub>claims for hand-over</sub>
+CLAIMED --> DELIVERED : <sub><b>system</b></sub>\n<sub>hand-over accepted</sub>
+CLAIMED --> PENDING : <sub><b>system</b></sub>\n<sub>rejected, tried again after delay</sub>
+CLAIMED --> CLAIMED : <sub><b>system</b></sub>\n<sub>claim expired, reclaimed</sub>
+CLAIMED --> DEAD : <sub><b>system</b></sub>\n<sub>refused or attempts exhausted</sub>
+DELIVERED --> [*]
+DEAD --> [*]
+@enduml
