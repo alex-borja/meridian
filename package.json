@@ -34,7 +34,7 @@
     "@swc/core": "^1.16.1",
     "@types/node": "^24.6.0",
     "@types/pg": "^8.15.6",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "drizzle-orm": "^0.45.4",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
